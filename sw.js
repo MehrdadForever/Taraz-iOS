@@ -1,6 +1,6 @@
 // Offline resources are scoped to this installation. Personal data stays in local storage.
 const prefix='taraz-ios:'+self.registration.scope+':';
-const cacheName=prefix+'450c80a6c86d88c6';
+const cacheName=prefix+'b0c7032f0500afab';
 const files=["audio/macarena.mp3","audio/violin_toneloom.mp3","cards.css","fonts/Vazirmatn.woff2","icons/apple-touch-icon.png","icons/taraz.png","index.html","ios.css","js/app.js","js/calculations.js","js/calendar.js","js/cities.js","js/dropdowns.js","js/events.js","js/flags.js","js/holiday-updates.js","js/home.js","js/ios.js","js/scenes.js","js/search.js","js/toolbox.js","js/units.js","js/utils.js","manifest.webmanifest","styles.css","utilities.css"];
 const home=new URL('./index.html',self.registration.scope).href;
 const urls=new Set(files.map(p=>new URL(p,self.registration.scope).href));
