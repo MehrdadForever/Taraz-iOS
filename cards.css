@@ -1,0 +1,16 @@
+#home-date.scenic {display:flex;direction:rtl;align-items:center;text-align:right;width:96%;margin:auto;background:linear-gradient(90deg,#47479b,#181e54);border-radius:26px;color:white;height:98px;padding-right:14px;gap:12px;overflow:hidden}
+#home-date.scenic svg {align-self:end;width:0;flex:1;max-width:164px;margin-right:auto}
+#home-date.scenic span {font-weight:700;font-size:18px;white-space:nowrap}
+#home-date.scenic small {display:block;color:#dbdfff;font-size:14px;font-weight:500;margin-top:3px}
+#home-date.scenic b {position:relative;color:#302d74;font-size:27px;background:linear-gradient(#aba8ff 24%,#f4f4ff 24%);width:54px;height:53px;line-height:42px;padding-top:12px;text-align:center;border-radius:13px;margin-top:5px}
+#home-date.scenic b:before,#home-date.scenic b:after {content:"";position:absolute;top:-5px;height:12px;width:5px;background:white;border-radius:5px;left:13px}
+#home-date.scenic b:after {left:auto;right:13px}
+#home-date.scenic.mini {width:190px;height:82px}
+#home-date.scenic.square {height:199px;width:180px;flex-direction:column;gap:0;padding:12px 0 0;text-align:center}
+#home-date.scenic.square svg {width:100%;max-width:none;flex:none;margin-top:auto}
+#home-date.scenic.square strong {display:block;font-size:34px;line-height:1.2}
+#home-date.scenic.week {height:175px;width:100%;padding:0 12px 12px;flex-wrap:wrap;gap:4px}
+#home-date.scenic.week svg {align-self:center}
+#card-week {display:flex;width:100%;justify-content:space-between}
+#card-week i {font-size:13px;font-style:normal;text-align:center;line-height:1.8;flex:1;padding:3px 0}
+#card-week .today {border-radius:16px;background:white;color:#1b2457;font-weight:bold}

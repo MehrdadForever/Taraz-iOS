@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="antialiased"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f5f9">
+  <meta name="apple-mobile-web-app-title" content="تراز">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/apple-touch-icon.png">
+  <title>تراز | دستیار دقیق روزمرگی</title>
+  <link rel="stylesheet" href="utilities.css">
+
+  <!-- جلوگیری از چشمک‌زدن تم و پالت رنگی هنگام بارگذاری -->
+  <script>
+    (function () {
+      try {
+        const rawSettings = localStorage.getItem('app_settings_v1');
+        const parsed = rawSettings ? JSON.parse(rawSettings) : null;
+        const themeMode = (parsed && parsed.themeMode) || localStorage.getItem('app_theme') || 'auto';
+        const palette = (parsed && parsed.palette) || 'indigo';
+        document.documentElement.setAttribute('data-palette', palette);
+
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (themeMode === 'dark' || (themeMode === 'auto' && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cards.css">
+  <link rel="stylesheet" href="ios.css">
+</head>
+
+<body class="starting bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans min-h-screen transition-colors duration-200 selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300">
+
+  <!-- کانتینر اصلی Mobile-First با حداکثر عرض 480px -->
+  <div class="w-full max-w-[480px] mx-auto min-h-screen flex flex-col px-3.5 sm:px-4 pt-3 pb-10">
+
+
+
+    <!-- هدر اصلی -->
+    <header class="flex flex-col gap-2.5 py-2.5 mb-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-b from-indigo-600 to-indigo-800 dark:from-indigo-500 dark:to-indigo-700 flex items-center justify-center shadow-sm shadow-indigo-500/25 shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="13" cy="17" r="4.5" fill="#38BDF8"></circle>
+            <circle cx="51" cy="17" r="4.5" fill="#38BDF8"></circle>
+            <path d="M13 27H51M32 27V39" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M30.4 40.2C31.2 39.2 32.8 39.2 33.6 40.2L42.8 51.8C43.7 52.9 42.9 54.5 41.5 54.5H22.5C21.1 54.5 20.3 52.9 21.2 51.8L30.4 40.2Z" fill="#C7D2FE"></path>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">تراز</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">دستیارِ دقیقِ روزمرگی</p>
+        </div>
+      </div>
+
+      <!-- دکمه‌های کنترل هدر (تقویم، زبان اعداد FA/EN با پرچم آفلاین، تغییر تم و تنظیمات) -->
+      <div class="grid grid-cols-4 gap-1.5">
+        <!-- دکمه باز کردن تقویم ماهانه -->
+        <button id="btn-calendar-open" type="button" aria-label="باز کردن تقویم ماهانه" title="تقویم ماهانه" class="group h-9 px-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 flex items-center justify-center gap-1 active:scale-95 transition-all">
+          <svg class="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-105" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          <span class="text-[11px] font-bold whitespace-nowrap">تقویم</span>
+        </button>
+
+        <!-- دکمه تغییر زبان اعداد با پرچم آفلاین ایران/آمریکا -->
+        <button id="btn-digit-toggle" type="button" aria-label="تغییر زبان اعداد" title="تغییر زبان اعداد (فارسی / انگلیسی)" class="h-9 px-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-bold tracking-wider text-slate-700 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 flex items-center justify-center gap-1.5 active:scale-95 transition-all" dir="ltr">FA</button>
+
+        <!-- دکمه تغییر تم روشن و تیره -->
+        <button id="btn-theme-toggle" type="button" aria-label="تغییر تم روشن و تیره" title="تغییر تم" class="group h-9 px-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-amber-400/60 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 flex items-center justify-center active:scale-95 transition-all">
+          <!-- آیکون خورشید + برچسب تم روشن (نمایش در حالت روشن) -->
+          <span class="inline-flex dark:hidden items-center justify-center gap-1">
+            <svg id="icon-sun" class="w-4 h-4 shrink-0 transition-transform duration-300 ease-out group-hover:rotate-45" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sun-grad" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FDE047"></stop>
+                  <stop offset="100%" stop-color="#F59E0B"></stop>
+                </linearGradient>
+              </defs>
+              <circle cx="12" cy="12" r="5" fill="url(#sun-grad)"></circle>
+              <g stroke="url(#sun-grad)" stroke-width="1.85" stroke-linecap="round">
+                <line x1="12" y1="1.8" x2="12" y2="4.1"></line>
+                <line x1="17.1" y1="3.16" x2="15.95" y2="5.16"></line>
+                <line x1="20.84" y1="6.9" x2="18.84" y2="8.05"></line>
+                <line x1="22.2" y1="12" x2="19.9" y2="12"></line>
+                <line x1="20.84" y1="17.1" x2="18.84" y2="15.95"></line>
+                <line x1="17.1" y1="20.84" x2="15.95" y2="18.84"></line>
+                <line x1="12" y1="22.2" x2="12" y2="19.9"></line>
+                <line x1="6.9" y1="20.84" x2="8.05" y2="18.84"></line>
+                <line x1="3.16" y1="17.1" x2="5.16" y2="15.95"></line>
+                <line x1="1.8" y1="12" x2="4.1" y2="12"></line>
+                <line x1="3.16" y1="6.9" x2="5.16" y2="8.05"></line>
+                <line x1="6.9" y1="3.16" x2="8.05" y2="5.16"></line>
+              </g>
+            </svg>
+            <span class="text-[11px] font-bold whitespace-nowrap">تم روشن</span>
+          </span>
+          <!-- آیکون هلال ماه + برچسب تم تیره (نمایش در حالت تیره) -->
+          <span class="hidden dark:inline-flex items-center justify-center gap-1">
+            <svg id="icon-moon" class="w-4 h-4 shrink-0 transition-transform duration-300 ease-out group-hover:-rotate-12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="moon-grad" x1="4" y1="4" x2="19" y2="20" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" style="stop-color: rgb(var(--accent-500))"></stop>
+                  <stop offset="100%" style="stop-color: rgb(var(--accent-700))"></stop>
+                </linearGradient>
+                <linearGradient id="star-grad" x1="13" y1="2" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" style="stop-color: rgb(var(--accent-400))"></stop>
+                  <stop offset="100%" style="stop-color: rgb(var(--accent-600))"></stop>
+                </linearGradient>
+              </defs>
+              <path d="M18.65 15.1A7.45 7.45 0 0 1 8.9 5.35a.65.65 0 0 0-.84-.84A8.55 8.55 0 1 0 19.49 15.94a.65.65 0 0 0-.84-.84Z" fill="url(#moon-grad)"></path>
+              <path d="M16.2 2.4C16.55 4.45 17.3 5.2 19.35 5.55C17.3 5.9 16.55 6.65 16.2 8.7C15.85 6.65 15.1 5.9 13.05 5.55C15.1 5.2 15.85 4.45 16.2 2.4Z" fill="url(#star-grad)"></path>
+              <path d="M20.3 7.6C20.55 8.95 21.05 9.45 22.4 9.7C21.05 9.95 20.55 10.45 20.3 11.8C20.05 10.45 19.55 9.95 18.2 9.7C19.55 9.45 20.05 8.95 20.3 7.6Z" fill="url(#star-grad)"></path>
+            </svg>
+            <span class="text-[11px] font-bold whitespace-nowrap">تم تیره</span>
+          </span>
+        </button>
+
+        <!-- دکمه باز کردن تنظیمات -->
+        <button id="btn-settings-open" type="button" aria-label="تنظیمات اپلیکیشن" title="تنظیمات و پالت رنگی" class="group h-9 px-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 flex items-center justify-center gap-1 active:scale-95 transition-all">
+          <svg class="w-4 h-4 shrink-0 transition-transform duration-300 ease-out group-hover:rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          <span class="text-[11px] font-bold whitespace-nowrap">تنظیمات</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="tool-bar">
+      <button id="open-search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>جست‌وجو در تراز</button>
+      <button id="open-library"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>ابزارها</button>
+      <button id="open-history" aria-label="تاریخچه تبدیل‌ها" title="تاریخچه"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6M12 7v6l4 2"/></svg></button>
+    </div>
+
+    <!-- ناوبری اصلی بین بخش‌ها -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 mb-4" role="tablist">
+      <button type="button" class="main-tab-btn" role="tab" data-target="section-home">
+        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/></svg>
+        <span>خانه</span>
+      </button>
+      <button id="tab-main-date" type="button" role="tab" aria-selected="true" class="main-tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" data-target="section-date">
+        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+        </svg>
+        <span>تاریخ</span>
+      </button>
+      <button id="tab-main-unit" type="button" role="tab" aria-selected="false" class="main-tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" data-target="section-unit">
+        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path>
+          <path d="m14.5 12.5 2-2"></path>
+          <path d="m11.5 9.5 2-2"></path>
+          <path d="m8.5 6.5 2-2"></path>
+          <path d="m17.5 15.5 2-2"></path>
+        </svg>
+        <span>واحدها</span>
+      </button>
+    </nav>
+
+    <!-- محتوای اصلی -->
+    <main class="flex-1 flex flex-col gap-4">
+
+      <section id="section-home" class="hidden flex-col gap-3">
+        <button id="home-date" class="home-hero" aria-label="باز کردن تقویم امروز"></button>
+        <div class="home-panel">
+          <div class="home-heading"><h2>ابزارهای من</h2><button id="customize">شخصی‌سازی</button></div>
+          <div id="card-options" hidden>
+            <p>نمای تاریخ در خانه</p>
+            <div class="card-layouts">
+              <button data-layout="classic">اصلی</button><button data-layout="mini">کوچک</button>
+              <button data-layout="wide">افقی</button><button data-layout="square">روزنما</button>
+              <button data-layout="week">هفته</button>
+            </div>
+          </div>
+          <div id="home-options" hidden></div>
+          <div id="home-tools"></div>
+          <div id="tool-order" hidden></div>
+        </div>
+        <div class="home-panel">
+          <div class="home-heading"><h2>شمارش معکوس</h2><button id="manage-counts">انتخاب رویداد</button></div>
+          <div id="home-counts"></div>
+        </div>
+        <div class="home-panel">
+          <div class="home-heading"><h2>یادآورهای من</h2><button id="add-event">＋ رویداد شخصی</button></div>
+          <div id="home-reminders"></div>
+          <button id="export-alarms" hidden>دریافت فایل تقویم برای همهٔ یادآورها</button>
+        </div>
+        <div id="agenda-panel" class="home-panel">
+          <div class="home-heading"><h2>هفت روز پیش رو</h2><button id="all-events">همهٔ مناسبت‌ها</button></div>
+          <div id="agenda"></div>
+        </div>
+      </section>
+
+      <section id="section-date" class="hidden flex-col gap-4">
+
+        <!-- زیرتب‌های بخش تاریخ (اسکرول افقی نرم برای ۶ ابزار) -->
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <button type="button" data-subtab="sub-date-convert" class="date-subtab-btn shrink-0 py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm">تبدیل تاریخ</button>
+          <button type="button" data-subtab="sub-date-diff" class="date-subtab-btn shrink-0 py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">اختلاف تاریخ</button>
+          <button type="button" data-subtab="sub-date-calc" class="date-subtab-btn shrink-0 py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">جمع و تفریق</button>
+          <button type="button" data-subtab="sub-date-age" class="date-subtab-btn shrink-0 py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">محاسبه سن</button>
+          <button type="button" data-subtab="sub-date-timezone" class="date-subtab-btn shrink-0 py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">ساعت جهانی</button>
+          <button type="button" data-subtab="sub-date-events" class="date-subtab-btn shrink-0 py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">رویدادها</button>
+        </div>
+
+        <!-- زیربخش ۱-۱: تبدیل تاریخ -->
+        <div id="sub-date-convert" class="flex flex-col gap-3.5">
+
+          <!-- کارت ورودی تاریخ -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">تقویم مبدا</span>
+              <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-950 p-1 border border-slate-200/70 dark:border-slate-800">
+                <button type="button" data-cal="jalali" class="cal-source-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm">شمسی</button>
+                <button type="button" data-cal="gregorian" class="cal-source-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">میلادی</button>
+                <button type="button" data-cal="islamic" class="cal-source-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">قمری</button>
+              </div>
+            </div>
+
+            <!-- فیلدهای روز، ماه، سال -->
+            <div class="grid grid-cols-12 gap-2.5 mb-3">
+              <div class="col-span-3">
+                <label for="conv-day" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">روز</label>
+                <input id="conv-day" type="text" inputmode="numeric" dir="ltr" autocomplete="off" maxlength="2" placeholder="روز" class="w-full h-11 px-2.5 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-colors">
+              </div>
+              <div class="col-span-5">
+                <label for="conv-month" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">ماه</label>
+                <div class="relative month-dropdown-wrapper" data-for="conv-month" data-height="h-11" data-text="text-xs sm:text-sm">
+                  <select id="conv-month" class="hidden" aria-hidden="true">
+                    <option value="1">1 - (فروردین)</option>
+                    <option value="2">2 - (اردیبهشت)</option>
+                    <option value="3">3 - (خرداد)</option>
+                    <option value="4">4 - (تیر)</option>
+                    <option value="5">5 - (مرداد)</option>
+                    <option value="6">6 - (شهریور)</option>
+                    <option value="7">7 - (مهر)</option>
+                    <option value="8">8 - (آبان)</option>
+                    <option value="9">9 - (آذر)</option>
+                    <option value="10">10 - (دی)</option>
+                    <option value="11">11 - (بهمن)</option>
+                    <option value="12">12 - (اسفند)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-span-4">
+                <label for="conv-year" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">سال</label>
+                <input id="conv-year" type="text" inputmode="numeric" dir="ltr" autocomplete="off" maxlength="4" placeholder="سال" class="w-full h-11 px-2.5 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-colors">
+              </div>
+            </div>
+
+            <!-- نوار پیمایش سریع تاریخ (روز قبل / امروز / روز بعد) -->
+            <div class="grid grid-cols-3 gap-2">
+              <button id="btn-prev-day" type="button" class="h-10 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1 active:scale-[0.98] transition-all">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                </svg>
+                <span>روز قبل</span>
+              </button>
+              <button id="btn-today" type="button" class="h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all">
+                <span>تاریخ امروز</span>
+              </button>
+              <button id="btn-next-day" type="button" class="h-10 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1 active:scale-[0.98] transition-all">
+                <span>روز بعد</span>
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- پیام خطای اعتبارسنجی تاریخ -->
+            <div id="conv-error" class="hidden mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 text-xs leading-relaxed flex items-start gap-2">
+              <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18.5h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z"></path>
+              </svg>
+              <span id="conv-error-text"></span>
+            </div>
+          </div>
+
+          <!-- نتایج تبدیل تاریخ -->
+          <div id="conv-results" class="flex flex-col gap-2.5">
+
+            <!-- کارت نام روز هفته -->
+            <div class="bg-gradient-to-l from-indigo-600 to-indigo-500 dark:from-indigo-600/90 dark:to-indigo-500/80 text-white rounded-2xl px-4 py-3 flex items-center justify-between shadow-sm">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="res-weekday" class="text-base font-bold">چهارشنبه</span>
+                  <span id="res-today-badge" class="hidden px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-semibold">امروز</span>
+                </div>
+                <div id="res-weekday-en" class="text-xs text-indigo-100/90 font-medium mt-0.5" dir="ltr" style="text-align: right;">Wednesday</div>
+              </div>
+              <div class="text-left">
+                <div class="text-[11px] text-indigo-100/80">روز هفته</div>
+                <div class="text-[10px] text-indigo-200/80" dir="ltr">Weekday</div>
+              </div>
+            </div>
+
+            <!-- کارت تاریخ شمسی -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">خورشیدی (شمسی)</span>
+                  <span id="res-jalali-leap" class="hidden px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">کبیسه</span>
+                </div>
+                <div id="res-jalali-text" class="text-base font-bold text-slate-900 dark:text-white truncate"></div>
+                <div id="res-jalali-num" class="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums mt-0.5" dir="ltr" style="text-align: right;"></div>
+                <div id="res-jalali-en" class="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums mt-1 truncate" dir="ltr" style="text-align: right;"></div>
+              </div>
+              <button type="button" data-copy-cal="jalali" aria-label="کپی تاریخ شمسی" class="copy-cal-btn w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center shrink-0 active:scale-95 transition-all">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- کارت تاریخ میلادی -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+                  <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">میلادی (Gregorian)</span>
+                  <span id="res-gregorian-leap" class="hidden px-1.5 py-0.5 rounded-md bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-semibold">کبیسه</span>
+                </div>
+                <div id="res-gregorian-text" class="text-base font-bold text-slate-900 dark:text-white truncate"></div>
+                <div id="res-gregorian-num" class="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums mt-0.5" dir="ltr" style="text-align: right;"></div>
+                <div id="res-gregorian-en" class="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums mt-1 truncate" dir="ltr" style="text-align: right;"></div>
+              </div>
+              <button type="button" data-copy-cal="gregorian" aria-label="کپی تاریخ میلادی" class="copy-cal-btn w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center shrink-0 active:scale-95 transition-all">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- کارت تاریخ قمری -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                  <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">هجری قمری (Hijri)</span>
+                  <span id="res-islamic-leap" class="hidden px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-semibold">کبیسه</span>
+                </div>
+                <div id="res-islamic-text" class="text-base font-bold text-slate-900 dark:text-white truncate"></div>
+                <div id="res-islamic-num" class="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums mt-0.5" dir="ltr" style="text-align: right;"></div>
+                <div id="res-islamic-en" class="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums mt-1 truncate" dir="ltr" style="text-align: right;"></div>
+              </div>
+              <button type="button" data-copy-cal="islamic" aria-label="کپی تاریخ قمری" class="copy-cal-btn w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center shrink-0 active:scale-95 transition-all">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- کارت مناسبت‌ها و رویدادهای روز -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <h2 class="text-xs font-bold text-slate-800 dark:text-slate-100">مناسبت‌ها و رویدادهای این روز</h2>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500" dir="ltr" style="text-align: right;">Events &amp; Observances</p>
+                  </div>
+                </div>
+                <button id="btn-goto-event-search" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 text-[11px] font-semibold flex items-center gap-1 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                  </svg>
+                  <span>جستجو</span>
+                </button>
+              </div>
+              <div id="daily-events-list" class="flex flex-col gap-2"></div>
+              <p id="daily-events-lunar-note" class="hidden mt-2.5 text-[10px] text-slate-400 dark:text-slate-500 leading-relaxed">
+                * مناسبت‌های قمری بر اساس تقویم حسابی هستند و ممکن است با رؤیت هلال ماه ±۱ روز تفاوت داشته باشند.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- زیربخش ۱-۲: محاسبه اختلاف دو تاریخ -->
+        <div id="sub-date-diff" class="hidden flex-col gap-3.5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3.5">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">تقویم محاسبه</span>
+              <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-950 p-1 border border-slate-200/70 dark:border-slate-800">
+                <button type="button" data-diff-cal="jalali" class="diff-cal-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm">شمسی</button>
+                <button type="button" data-diff-cal="gregorian" class="diff-cal-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">میلادی</button>
+                <button type="button" data-diff-cal="islamic" class="diff-cal-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">قمری</button>
+              </div>
+            </div>
+
+            <!-- تاریخ شروع -->
+            <div class="mb-3">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">تاریخ شروع</span>
+                <button id="btn-diff1-today" type="button" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">انتخاب امروز</button>
+              </div>
+              <div class="grid grid-cols-12 gap-2">
+                <input id="diff1-day" type="text" inputmode="numeric" dir="ltr" maxlength="2" placeholder="روز" class="col-span-3 h-10 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+                <div class="col-span-5 relative month-dropdown-wrapper" data-for="diff1-month" data-height="h-10" data-text="text-xs">
+                  <select id="diff1-month" class="hidden" aria-hidden="true">
+                    <option value="1">1 - (فروردین)</option>
+                    <option value="2">2 - (اردیبهشت)</option>
+                    <option value="3">3 - (خرداد)</option>
+                    <option value="4">4 - (تیر)</option>
+                    <option value="5">5 - (مرداد)</option>
+                    <option value="6">6 - (شهریور)</option>
+                    <option value="7">7 - (مهر)</option>
+                    <option value="8">8 - (آبان)</option>
+                    <option value="9">9 - (آذر)</option>
+                    <option value="10">10 - (دی)</option>
+                    <option value="11">11 - (بهمن)</option>
+                    <option value="12">12 - (اسفند)</option>
+                  </select>
+                </div>
+                <input id="diff1-year" type="text" inputmode="numeric" dir="ltr" maxlength="4" placeholder="سال" class="col-span-4 h-10 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              </div>
+            </div>
+
+            <!-- دکمه جابه‌جایی تاریخ شروع و پایان -->
+            <div class="flex items-center justify-center my-2">
+              <button id="btn-diff-swap" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition-all">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                </svg>
+                <span>جابه‌جایی تاریخ‌ها</span>
+              </button>
+            </div>
+
+            <!-- تاریخ پایان -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">تاریخ پایان</span>
+                <button id="btn-diff2-today" type="button" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">انتخاب امروز</button>
+              </div>
+              <div class="grid grid-cols-12 gap-2">
+                <input id="diff2-day" type="text" inputmode="numeric" dir="ltr" maxlength="2" placeholder="روز" class="col-span-3 h-10 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+                <div class="col-span-5 relative month-dropdown-wrapper" data-for="diff2-month" data-height="h-10" data-text="text-xs">
+                  <select id="diff2-month" class="hidden" aria-hidden="true">
+                    <option value="1">1 - (فروردین)</option>
+                    <option value="2">2 - (اردیبهشت)</option>
+                    <option value="3">3 - (خرداد)</option>
+                    <option value="4">4 - (تیر)</option>
+                    <option value="5">5 - (مرداد)</option>
+                    <option value="6">6 - (شهریور)</option>
+                    <option value="7">7 - (مهر)</option>
+                    <option value="8">8 - (آبان)</option>
+                    <option value="9">9 - (آذر)</option>
+                    <option value="10">10 - (دی)</option>
+                    <option value="11">11 - (بهمن)</option>
+                    <option value="12">12 - (اسفند)</option>
+                  </select>
+                </div>
+                <input id="diff2-year" type="text" inputmode="numeric" dir="ltr" maxlength="4" placeholder="سال" class="col-span-4 h-10 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              </div>
+            </div>
+
+            <!-- پیام خطای بخش اختلاف تاریخ -->
+            <div id="diff-error" class="hidden mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 text-xs">
+              <span id="diff-error-text"></span>
+            </div>
+          </div>
+
+          <!-- کارت نتیجه اختلاف تاریخ -->
+          <div id="diff-result-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-3">
+            <div class="text-center pb-3 border-b border-slate-100 dark:border-slate-800">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">مجموع اختلاف</div>
+              <div id="diff-total-days" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">۰ روز</div>
+              <div id="diff-total-days-en" class="text-xs font-medium text-slate-400 dark:text-slate-500 tabular-nums mt-0.5" dir="ltr">0 days</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+                <div id="diff-years" class="text-xl font-bold text-slate-900 dark:text-white tabular-nums">۰</div>
+                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">سال</div>
+                <div id="diff-years-en" class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5" dir="ltr">0 years</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+                <div id="diff-months" class="text-xl font-bold text-slate-900 dark:text-white tabular-nums">۰</div>
+                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">ماه</div>
+                <div id="diff-months-en" class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5" dir="ltr">0 months</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+                <div id="diff-days" class="text-xl font-bold text-slate-900 dark:text-white tabular-nums">۰</div>
+                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">روز</div>
+                <div id="diff-days-en" class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5" dir="ltr">0 days</div>
+              </div>
+            </div>
+
+            <div id="diff-summary-note" class="text-center text-[11px] text-slate-500 dark:text-slate-400"></div>
+          </div>
+        </div>
+
+        <!-- زیربخش ۱-۳: جمع و تفریق تاریخ -->
+        <div id="sub-date-calc" class="hidden flex-col gap-3.5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">تاریخ مبدا</span>
+              <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-950 p-1 border border-slate-200/70 dark:border-slate-800">
+                <button type="button" data-calc-cal="jalali" class="calc-cal-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm">شمسی</button>
+                <button type="button" data-calc-cal="gregorian" class="calc-cal-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">میلادی</button>
+                <button type="button" data-calc-cal="islamic" class="calc-cal-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">قمری</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-12 gap-2 mb-3">
+              <input id="calc-day" type="text" inputmode="numeric" dir="ltr" maxlength="2" placeholder="روز" class="col-span-3 h-10 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              <div class="col-span-5 relative month-dropdown-wrapper" data-for="calc-month" data-height="h-10" data-text="text-xs">
+                <select id="calc-month" class="hidden" aria-hidden="true"></select>
+              </div>
+              <input id="calc-year" type="text" inputmode="numeric" dir="ltr" maxlength="4" placeholder="سال" class="col-span-4 h-10 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+            </div>
+
+            <!-- انتخاب حالت جمع یا تفریق -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 mb-3">
+              <button type="button" data-calc-op="add" class="calc-op-btn py-2 rounded-lg text-xs font-bold transition-all bg-emerald-600 text-white shadow-sm">+ اضافه کردن (آینده)</button>
+              <button type="button" data-calc-op="sub" class="calc-op-btn py-2 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400">- کم کردن (گذشته)</button>
+            </div>
+
+            <!-- مقادیر سال، ماه، هفته، روز -->
+            <div class="grid grid-cols-4 gap-2 mb-3">
+              <div>
+                <label for="calc-add-years" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1 text-center">سال</label>
+                <input id="calc-add-years" type="text" inputmode="numeric" dir="ltr" maxlength="3" value="۰" class="w-full h-10 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              </div>
+              <div>
+                <label for="calc-add-months" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1 text-center">ماه</label>
+                <input id="calc-add-months" type="text" inputmode="numeric" dir="ltr" maxlength="3" value="۰" class="w-full h-10 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              </div>
+              <div>
+                <label for="calc-add-weeks" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1 text-center">هفته</label>
+                <input id="calc-add-weeks" type="text" inputmode="numeric" dir="ltr" maxlength="3" value="۰" class="w-full h-10 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              </div>
+              <div>
+                <label for="calc-add-days" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1 text-center">روز</label>
+                <input id="calc-add-days" type="text" inputmode="numeric" dir="ltr" maxlength="4" value="۴۵" class="w-full h-10 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              </div>
+            </div>
+
+            <!-- میانبرهای سریع -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button type="button" data-quick-days="7" class="calc-quick-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition-colors">۷ روز</button>
+              <button type="button" data-quick-days="30" class="calc-quick-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition-colors">۳۰ روز</button>
+              <button type="button" data-quick-days="45" class="calc-quick-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition-colors">۴۵ روز</button>
+              <button type="button" data-quick-days="90" class="calc-quick-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition-colors">۹۰ روز</button>
+              <button type="button" data-quick-days="365" class="calc-quick-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition-colors">۱ سال</button>
+              <button id="btn-calc-today" type="button" class="shrink-0 mr-auto px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 transition-colors">امروز</button>
+            </div>
+
+            <div id="calc-error" class="hidden mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 text-xs">
+              <span id="calc-error-text"></span>
+            </div>
+          </div>
+
+          <!-- کارت نتیجه جمع و تفریق -->
+          <div id="calc-result-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-3">
+            <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <div class="text-[11px] text-slate-400 dark:text-slate-500">تاریخ حاصل</div>
+                <div id="calc-res-weekday" class="text-sm font-bold text-indigo-600 dark:text-indigo-400 mt-0.5"></div>
+                <div id="calc-res-weekday-en" class="text-[11px] text-slate-400 dark:text-slate-500" dir="ltr" style="text-align: right;"></div>
+              </div>
+              <button id="btn-calc-open" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors">مشاهده در مبدل</button>
+            </div>
+            <div class="flex flex-col gap-2">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">شمسی</div>
+                  <div id="calc-res-jalali" class="text-sm font-bold text-slate-900 dark:text-white"></div>
+                  <div id="calc-res-jalali-en" class="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums" dir="ltr" style="text-align: right;"></div>
+                </div>
+                <button type="button" data-copy-calc="jalali" class="copy-calc-btn w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-indigo-600 flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                </button>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-sky-600 dark:text-sky-400 font-semibold">میلادی</div>
+                  <div id="calc-res-gregorian" class="text-sm font-bold text-slate-900 dark:text-white"></div>
+                  <div id="calc-res-gregorian-en" class="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums" dir="ltr" style="text-align: right;"></div>
+                </div>
+                <button type="button" data-copy-calc="gregorian" class="copy-calc-btn w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-indigo-600 flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                </button>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">قمری</div>
+                  <div id="calc-res-islamic" class="text-sm font-bold text-slate-900 dark:text-white"></div>
+                  <div id="calc-res-islamic-en" class="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums" dir="ltr" style="text-align: right;"></div>
+                </div>
+                <button type="button" data-copy-calc="islamic" class="copy-calc-btn w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-indigo-600 flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- زیربخش ۱-۴: محاسبه‌گر دقیق سن -->
+        <div id="sub-date-age" class="hidden flex-col gap-3.5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">تاریخ تولد</span>
+              <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-950 p-1 border border-slate-200/70 dark:border-slate-800">
+                <button type="button" data-age-cal="jalali" class="age-cal-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm">شمسی</button>
+                <button type="button" data-age-cal="gregorian" class="age-cal-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">میلادی</button>
+                <button type="button" data-age-cal="islamic" class="age-cal-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">قمری</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-12 gap-2">
+              <input id="age-day" type="text" inputmode="numeric" dir="ltr" maxlength="2" placeholder="روز" class="col-span-3 h-11 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              <div class="col-span-5 relative month-dropdown-wrapper" data-for="age-month" data-height="h-11" data-text="text-xs sm:text-sm">
+                <select id="age-month" class="hidden" aria-hidden="true"></select>
+              </div>
+              <input id="age-year" type="text" inputmode="numeric" dir="ltr" maxlength="4" placeholder="سال" class="col-span-4 h-11 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+            </div>
+
+            <div id="age-error" class="hidden mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 text-xs">
+              <span id="age-error-text"></span>
+            </div>
+          </div>
+
+          <div id="age-result-card" class="flex flex-col gap-2.5">
+            <!-- کارت سن دقیق -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="text-center text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">سن دقیق شما</div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-500/15 border border-indigo-100 dark:border-indigo-500/25">
+                  <div id="age-years" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">۰</div>
+                  <div class="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">سال</div>
+                  <div id="age-years-en" class="text-[10px] text-indigo-500/80 dark:text-indigo-400/80" dir="ltr">0 years</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+                  <div id="age-months" class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">۰</div>
+                  <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">ماه</div>
+                  <div id="age-months-en" class="text-[10px] text-slate-400 dark:text-slate-500" dir="ltr">0 months</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+                  <div id="age-days" class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">۰</div>
+                  <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">روز</div>
+                  <div id="age-days-en" class="text-[10px] text-slate-400 dark:text-slate-500" dir="ltr">0 days</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- کارت روز هفته تولد و روزشمار تولد بعدی -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">روز هفته تولد</div>
+                <div id="age-birth-weekday" class="text-base font-bold text-slate-900 dark:text-white">—</div>
+                <div id="age-birth-weekday-en" class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5" dir="ltr" style="text-align: right;">—</div>
+              </div>
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">تا تولد بعدی</div>
+                <div id="age-next-bday" class="text-base font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">—</div>
+                <div id="age-next-bday-sub" class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">—</div>
+              </div>
+            </div>
+
+            <!-- آمار کلی زندگی -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm grid grid-cols-3 gap-2 text-center">
+              <div>
+                <div id="age-total-days" class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">۰</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">کل روزها</div>
+                <div id="age-total-days-en" class="text-[9px] text-slate-400" dir="ltr">0 days</div>
+              </div>
+              <div class="border-x border-slate-100 dark:border-slate-800">
+                <div id="age-total-weeks" class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">۰</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">کل هفته‌ها</div>
+                <div id="age-total-weeks-en" class="text-[9px] text-slate-400" dir="ltr">0 weeks</div>
+              </div>
+              <div>
+                <div id="age-total-hours" class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">۰</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">کل ساعت‌ها</div>
+                <div id="age-total-hours-en" class="text-[9px] text-slate-400" dir="ltr">0 hours</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- زیربخش ۱-۵: تبدیل ساعت و منطقه زمانی (آفلاین) -->
+        <div id="sub-date-timezone" class="hidden flex-col gap-3">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <div class="text-xs font-bold text-slate-800 dark:text-slate-100">تبدیل ساعت جهانی</div>
+                <div class="text-[10px] text-slate-400 dark:text-slate-500">آفلاین با محاسبه دقیق اختلاف ساعت</div>
+              </div>
+              <button id="btn-tz-now" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors">زمان فعلی</button>
+            </div>
+
+            <div class="grid grid-cols-12 gap-2.5 mb-3">
+              <div class="col-span-7">
+                <label for="tz-source-city" class="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  <svg class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  </svg>
+                  <span>شهر مبدا</span>
+                </label>
+                <div id="tz-source-wrapper" class="relative">
+                  <select id="tz-source-city" class="hidden" aria-hidden="true"></select>
+                </div>
+              </div>
+              <div class="col-span-5">
+                <label for="tz-time-input" class="flex items-center justify-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  <svg class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <span>ساعت</span>
+                </label>
+                <input id="tz-time-input" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" dir="ltr" class="w-full h-11 px-2 text-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-bold tabular-nums text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              </div>
+            </div>
+
+            <!-- کادر جستجوی کشور یا شهر -->
+            <div class="relative">
+              <input id="tz-search-input" type="text" autocomplete="off" placeholder="جستجوی سایر کشورها یا شهرها (فارسی و انگلیسی)" class="w-full h-10 pr-9 pl-8 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-colors">
+              <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+              <button id="btn-clear-tz-search" type="button" aria-label="پاک کردن جستجوی شهر" class="hidden w-6 h-6 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 absolute left-2 top-1/2 -translate-y-1/2 flex items-center justify-center transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between px-1">
+            <span id="tz-search-count" class="text-[11px] font-medium text-slate-500 dark:text-slate-400"></span>
+            <span class="text-[10px] text-slate-400 dark:text-slate-500">فلش بالا: انتخاب به‌عنوان شهر مبدا</span>
+          </div>
+
+          <div id="tz-results-list" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- زیربخش ۱-۶: جستجوی مناسبت‌ها و رویدادها + رویداد شخصی -->
+        <div id="sub-date-events" class="hidden flex-col gap-3">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <label for="event-search-input" class="block">
+                <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">دنبال تاریخ چه رویداد یا مناسبتی هستی؟</span>
+                <span class="block text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">فارسی و انگلیسی</span>
+              </label>
+              <button id="btn-toggle-personal-form" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold flex items-center gap-1 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span>رویداد شخصی</span>
+              </button>
+            </div>
+
+            <!-- فرم افزودن رویداد شخصی -->
+            <div id="personal-event-form" class="hidden mb-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-indigo-200/70 dark:border-indigo-500/30 flex-col gap-2.5">
+              <div class="text-xs font-bold text-indigo-700 dark:text-indigo-300">افزودن یادآور / رویداد شخصی</div>
+              <label class="text-xs flex items-center gap-2"><input id="pe-alert" type="checkbox">تنظیم یادآور بعد از ثبت</label>
+              <label class="tool-opt"><input id="pe-count" type="checkbox">شمارش معکوس در خانه</label>
+              <input id="pe-title" maxlength="120" type="text" placeholder="عنوان (مثلاً: تولد علی یا سررسید چک)" class="w-full h-10 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              <div class="grid grid-cols-12 gap-2">
+                <div id="pe-cal-wrapper" class="col-span-4 relative">
+                  <select id="pe-cal" class="hidden" aria-hidden="true">
+                    <option value="jalali">شمسی</option>
+                    <option value="gregorian">میلادی</option>
+                  </select>
+                </div>
+                <input id="pe-day" type="text" inputmode="numeric" dir="ltr" maxlength="2" placeholder="روز" class="col-span-2 h-10 px-1.5 text-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold tabular-nums">
+                <input id="pe-month" type="text" inputmode="numeric" dir="ltr" maxlength="2" placeholder="ماه" class="col-span-3 h-10 px-1.5 text-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold tabular-nums">
+                <input id="pe-year" type="text" inputmode="numeric" dir="ltr" maxlength="4" placeholder="سال" aria-label="سال اختیاری" class="col-span-3 h-10 px-1.5 text-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold tabular-nums">
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] text-slate-400 dark:text-slate-500">اگر سال خالی باشد، هر سال تکرار می‌شود.</span>
+                <button id="btn-save-personal-event" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">ثبت رویداد</button>
+              </div>
+            </div>
+
+            <div class="relative mb-3">
+              <input id="event-search-input" type="text" autocomplete="off" placeholder="جستجو" class="w-full h-11 pr-10 pl-9 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-colors">
+              <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+              <button id="btn-clear-event-search" type="button" aria-label="پاک کردن جستجو" class="hidden w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 absolute left-2 top-1/2 -translate-y-1/2 flex items-center justify-center transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- فیلترهای موضوعی -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button type="button" data-event-cat="all" class="event-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition-all">همه</button>
+              <button type="button" data-event-cat="personal" class="event-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all">شخصی</button>
+              <button type="button" data-event-cat="history" class="event-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all">تاریخی و حوادث</button>
+              <button type="button" data-event-cat="sports" class="event-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all">ورزشی</button>
+              <button type="button" data-event-cat="iran" class="event-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all">ملی ایران</button>
+              <button type="button" data-event-cat="global" class="event-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all">جهانی</button>
+              <button type="button" data-event-cat="science" class="event-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all">علم و فناوری</button>
+              <button type="button" data-event-cat="culture" class="event-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all">فرهنگ و هنر</button>
+              <button type="button" data-event-cat="islamic" class="event-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all">قمری</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between px-1">
+            <span id="event-search-count" class="text-[11px] font-medium text-slate-500 dark:text-slate-400"></span>
+            <span class="text-[10px] text-slate-400 dark:text-slate-500">برای مشاهده تاریخ روی رویداد بزنید</span>
+          </div>
+
+          <div id="event-search-results" class="flex flex-col gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== بخش دوم: مبدل واحدها ==================== -->
+      <section id="section-unit" class="hidden flex-col gap-3.5">
+
+        <!-- نوار انتخاب دسته‌بندی واحدها -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-2 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div id="unit-category-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+        </div>
+
+        <!-- کارت ورودی عدد (با ماشین‌حساب مخفی) و انتخاب واحد مبدا -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <label for="unit-input" class="text-xs font-semibold text-slate-500 dark:text-slate-400">مقدار ورودی</label>
+              <span class="text-[10px] text-slate-400 dark:text-slate-500 mr-1.5">(پشتیبانی از + − × ÷)</span>
+            </div>
+            <!-- تنظیم تعداد ارقام اعشار -->
+            <div id="unit-precision-group" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-0.5 rounded-lg border border-slate-200/70 dark:border-slate-800">
+              <button type="button" data-precision="auto" class="precision-btn px-2 py-1 rounded-md text-[11px] font-semibold bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm transition-all">خودکار</button>
+              <button type="button" data-precision="2" class="precision-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-500 dark:text-slate-400 transition-all">۲ رقم</button>
+              <button type="button" data-precision="4" class="precision-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-500 dark:text-slate-400 transition-all">۴ رقم</button>
+            </div>
+          </div>
+
+          <div class="flex items-stretch gap-2">
+            <div class="relative flex-1 min-w-0">
+              <input id="unit-input" type="text" inputmode="text" autocomplete="off" value="1" placeholder="عدد یا عبارت (مثلاً 15+2.5)" dir="ltr" class="w-full h-12 py-2.5 pl-9 pr-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-base font-bold tabular-nums text-left text-slate-900 dark:text-white placeholder:text-xs placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-colors">
+              <button id="btn-clear-unit" type="button" aria-label="پاک کردن مقدار" class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 absolute left-2 top-1/2 -translate-y-1/2 flex items-center justify-center transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div id="unit-source-wrapper" class="relative w-36 sm:w-40 shrink-0">
+              <select id="unit-source-select" aria-label="واحد مبدا" class="hidden" aria-hidden="true"></select>
+            </div>
+          </div>
+
+          <!-- نمایش نتیجه ماشین‌حساب مخفی در صورت ورود عبارت ریاضی -->
+          <div id="unit-calc-preview" class="hidden mt-2 px-3 py-1.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-500/15 border border-indigo-200/60 dark:border-indigo-500/30 flex items-center justify-between text-xs">
+            <span class="text-indigo-700 dark:text-indigo-300 font-semibold">نتیجه عبارت ریاضی:</span>
+            <span id="unit-calc-preview-val" class="font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums" dir="ltr"></span>
+          </div>
+        </div>
+
+        <!-- وضعیت خالی بودن ورودی -->
+        <div id="unit-empty-state" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+          برای مشاهده تبدیل هم‌زمان واحدها، یک عدد وارد کنید.
+        </div>
+
+        <!-- لیست کارت‌های خروجی تبدیل واحد -->
+        <div id="unit-results-list" class="flex flex-col gap-2"></div>
+
+      </section>
+    </main>
+
+    <!-- فوتر کوتاه -->
+    <footer class="mt-8 pt-3 text-center text-[11px] text-slate-400 dark:text-slate-500">
+      تمام محاسبات به‌صورت آفلاین و در دستگاه شما انجام می‌شود.
+    </footer>
+  </div>
+
+  <!-- پنجره تنظیمات و شخصی‌سازی (Modal / Bottom Sheet) -->
+  <div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 backdrop-blur-[2px] p-0 sm:p-4">
+    <div id="settings-sheet" class="w-full max-w-[460px] max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-slate-50 dark:bg-slate-950 border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <!-- هدر پنجره تنظیمات -->
+      <div class="flex items-center justify-between px-4 py-3.5 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+            </svg>
+          </span>
+          <div>
+            <h2 id="settings-modal-title" class="text-sm font-bold text-slate-900 dark:text-white">تنظیمات و شخصی‌سازی</h2>
+            <p class="text-[10px] text-slate-400 dark:text-slate-500">ذخیره خودکار در دستگاه شما</p>
+          </div>
+        </div>
+        <button id="btn-settings-close" type="button" aria-label="بستن تنظیمات" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- بدنه قابل اسکرول تنظیمات -->
+      <div class="flex-1 overflow-y-auto month-menu-scroll p-4 space-y-4">
+
+        <details class="home-panel ios-info">
+          <summary>نصب روی آیفون و استفادهٔ آفلاین</summary>
+          <p>در Safari منوی اشتراک‌گذاری را باز کنید و <bdi>Add to Home Screen</bdi> را بزنید. اگر گزینهٔ <bdi>Open as Web App</bdi> را می‌بینید، آن را روشن کنید. یک بار از آیکون تراز با اینترنت باز کنید.</p>
+          <p id="offline-state" role="status">بررسی ذخیرهٔ آفلاین…</p>
+          <p>برای انتقال اطلاعات از نسخهٔ اندروید، فایل پشتیبان JSON را از بخش پشتیبان‌گیری وارد کنید.</p>
+        </details>
+        <!-- بخش ۱: ظاهر و پالت رنگی -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+          <div class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+            <span class="w-1.5 h-4 rounded-full bg-indigo-500"></span>
+            <span>ظاهر و پالت رنگی</span>
+          </div>
+
+          <!-- انتخاب پالت رنگی (پوسته) -->
+          <div>
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-2">پالت رنگی و پوسته اپلیکیشن</div>
+            <div id="settings-palette-grid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- حالت تم -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">حالت روشنایی</div>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <button type="button" data-set-theme="light" class="set-theme-btn py-1.5 rounded-lg text-xs font-semibold transition-all">روشن</button>
+              <button type="button" data-set-theme="dark" class="set-theme-btn py-1.5 rounded-lg text-xs font-semibold transition-all">تیره</button>
+              <button type="button" data-set-theme="auto" class="set-theme-btn py-1.5 rounded-lg text-xs font-semibold transition-all">خودکار</button>
+            </div>
+          </div>
+
+          <!-- نمایش معادل انگلیسی -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-slate-800 dark:text-slate-200">نمایش معادل انگلیسی زیر نتایج</div>
+              <div class="text-[10px] text-slate-400 dark:text-slate-500">برای خلوت‌تر شدن ظاهر می‌توانید خاموش کنید</div>
+            </div>
+            <button id="toggle-show-en" type="button" role="switch" aria-checked="true" class="settings-switch relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 bg-indigo-600 p-0.5">
+              <span class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform transition-transform duration-200 -translate-x-5"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- بخش ۲: تنظیمات تقویم و ساعت -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+          <div class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+            <span class="w-1.5 h-4 rounded-full bg-indigo-500"></span>
+            <span>تقویم و ساعت جهانی</span>
+          </div>
+
+          <!-- تنظیم دقیق تقویم قمری -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">تنظیم اختلاف تقویم قمری (رؤیت هلال)</span>
+              <span id="set-hijri-offset-badge" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">۰ روز</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800" dir="ltr">
+              <button type="button" data-set-hijri="-2" class="set-hijri-btn py-1.5 rounded-lg text-xs font-bold transition-all">-2</button>
+              <button type="button" data-set-hijri="-1" class="set-hijri-btn py-1.5 rounded-lg text-xs font-bold transition-all">-1</button>
+              <button type="button" data-set-hijri="0" class="set-hijri-btn py-1.5 rounded-lg text-xs font-bold transition-all">0</button>
+              <button type="button" data-set-hijri="1" class="set-hijri-btn py-1.5 rounded-lg text-xs font-bold transition-all">+1</button>
+              <button type="button" data-set-hijri="2" class="set-hijri-btn py-1.5 rounded-lg text-xs font-bold transition-all">+2</button>
+            </div>
+          </div>
+
+          <!-- تقویم پیش‌فرض -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">تقویم پیش‌فرض هنگام باز شدن اپ</div>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <button type="button" data-set-defcal="jalali" class="set-defcal-btn py-1.5 rounded-lg text-xs font-semibold transition-all">شمسی</button>
+              <button type="button" data-set-defcal="gregorian" class="set-defcal-btn py-1.5 rounded-lg text-xs font-semibold transition-all">میلادی</button>
+              <button type="button" data-set-defcal="islamic" class="set-defcal-btn py-1.5 rounded-lg text-xs font-semibold transition-all">قمری</button>
+            </div>
+          </div>
+
+          <!-- صفحه شروع -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">صفحه شروع اپلیکیشن</div>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <button type="button" data-set-starttab="section-home" class="set-starttab-btn py-1.5 rounded-lg text-xs font-semibold transition-all">خانه</button>
+              <button type="button" data-set-starttab="section-date" class="set-starttab-btn py-1.5 rounded-lg text-xs font-semibold transition-all">مبدل تاریخ</button>
+              <button type="button" data-set-starttab="section-unit" class="set-starttab-btn py-1.5 rounded-lg text-xs font-semibold transition-all">مبدل واحد</button>
+            </div>
+          </div>
+
+          <!-- شهر پیش‌فرض ساعت جهانی -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">شهر پیش‌فرض ساعت جهانی</div>
+            <div id="set-default-tz-wrapper" class="relative">
+              <select id="set-default-tz" class="hidden" aria-hidden="true"></select>
+            </div>
+          </div>
+
+          <!-- روز شروع هفته در تقویم ماهانه -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">روز شروع هفته در تقویم ماهانه</div>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <button type="button" data-set-calweek="sat" class="set-calweek-btn py-1.5 rounded-lg text-xs font-semibold transition-all">شنبه</button>
+              <button type="button" data-set-calweek="sun" class="set-calweek-btn py-1.5 rounded-lg text-xs font-semibold transition-all">یک‌شنبه</button>
+              <button type="button" data-set-calweek="mon" class="set-calweek-btn py-1.5 rounded-lg text-xs font-semibold transition-all">دوشنبه</button>
+            </div>
+          </div>
+
+          <!-- نمایش تاریخ فرعی در خانه‌های تقویم -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">نمایش تاریخ فرعی در خانه‌های تقویم</div>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <button type="button" data-set-calsec="none" class="set-calsec-btn py-1.5 rounded-lg text-xs font-semibold transition-all">خاموش</button>
+              <button type="button" data-set-calsec="gregorian" class="set-calsec-btn py-1.5 rounded-lg text-xs font-semibold transition-all">میلادی</button>
+              <button type="button" data-set-calsec="islamic" class="set-calsec-btn py-1.5 rounded-lg text-xs font-semibold transition-all">قمری</button>
+            </div>
+          </div>
+
+          <!-- نمایش نشانگر روزهای دارای مناسبت در تقویم -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-slate-800 dark:text-slate-200">نشانگر روزهای دارای مناسبت</div>
+              <div class="text-[10px] text-slate-400 dark:text-slate-500">نمایش نقطه کوچک زیر تاریخ‌های دارای رویداد در تقویم</div>
+            </div>
+            <button id="toggle-cal-event-dot" type="button" role="switch" aria-checked="true" class="settings-switch relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 bg-indigo-600 p-0.5">
+              <span class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform transition-transform duration-200 -translate-x-5"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- بخش ۳: تنظیمات مبدل واحد -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+          <div class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+            <span class="w-1.5 h-4 rounded-full bg-indigo-500"></span>
+            <span>مبدل واحد</span>
+          </div>
+
+          <!-- فرمت کپی عدد -->
+          <div>
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">فرمت کپی کردن نتیجه</div>
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <button type="button" data-set-copy="number" class="set-copy-btn py-1.5 rounded-lg text-xs font-semibold transition-all">فقط عدد (100)</button>
+              <button type="button" data-set-copy="with_unit" class="set-copy-btn py-1.5 rounded-lg text-xs font-semibold transition-all">با نماد (100 cm)</button>
+            </div>
+          </div>
+
+          <!-- جداکننده هزارگان -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-slate-800 dark:text-slate-200">جداکننده هزارگان (1,000)</div>
+              <div class="text-[10px] text-slate-400 dark:text-slate-500">نمایش ویرگول بین هر سه رقم</div>
+            </div>
+            <button id="toggle-thousand-sep" type="button" role="switch" aria-checked="true" class="settings-switch relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 bg-indigo-600 p-0.5">
+              <span class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform transition-transform duration-200 -translate-x-5"></span>
+            </button>
+          </div>
+
+          <!-- دقت اعشار پیش‌فرض -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">دقت اعشار پیش‌فرض</div>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <button type="button" data-set-defprec="auto" class="set-defprec-btn py-1.5 rounded-lg text-xs font-semibold transition-all">خودکار</button>
+              <button type="button" data-set-defprec="2" class="set-defprec-btn py-1.5 rounded-lg text-xs font-semibold transition-all">۲ رقم</button>
+              <button type="button" data-set-defprec="4" class="set-defprec-btn py-1.5 rounded-lg text-xs font-semibold transition-all">۴ رقم</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- بخش ۴: مدیریت داده‌ها و پشتیبان‌گیری -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+          <div class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+            <span class="w-1.5 h-4 rounded-full bg-indigo-500"></span>
+            <span>مدیریت داده‌ها و پشتیبان‌گیری</span>
+          </div>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">
+            از رویدادهای شخصی، واحدهای سنجاق‌شده و تنظیمات خود نسخه پشتیبان (JSON) تهیه یا بازیابی کنید.
+          </p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btn-export-backup" type="button" class="h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+              </svg>
+              <span>دانلود پشتیبان</span>
+            </button>
+            <button id="btn-import-backup" type="button" class="h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+              </svg>
+              <span>بازیابی فایل</span>
+            </button>
+            <input id="input-import-backup" type="file" accept=".json,application/json" class="hidden">
+          </div>
+
+          <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800">
+            <button id="btn-reset-settings" type="button" class="w-full h-9 rounded-xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition-colors">
+              بازنشانی تنظیمات به حالت پیش‌فرض
+            </button>
+          </div>
+        </div>
+
+
+
+      </div>
+    </div>
+  </div>
+
+  <!-- پنجره تقویم ماهانه (Modal / Bottom Sheet) -->
+  <div id="calendar-modal" role="dialog" aria-modal="true" aria-labelledby="calendar-modal-title" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="w-full max-w-[460px] max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-slate-50 dark:bg-slate-950 border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <!-- هدر پنجره تقویم -->
+      <div class="flex items-center justify-between px-4 py-3.5 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+          </span>
+          <div>
+            <h2 id="calendar-modal-title" class="text-sm font-bold text-slate-900 dark:text-white">تقویم ماهانه</h2>
+            <p id="cal-modal-subtitle" class="text-[10px] text-slate-400 dark:text-slate-500">شمسی، میلادی و قمری</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-cal-modal-today" type="button" class="px-2.5 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold transition-colors">امروز</button>
+          <button id="btn-calendar-close" type="button" aria-label="بستن تقویم" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- بدنه قابل اسکرول تقویم -->
+      <div class="flex-1 overflow-y-auto month-menu-scroll p-4 space-y-3.5">
+        <!-- انتخاب نوع تقویم -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+          <button type="button" data-calmodal-type="jalali" class="calmodal-type-btn py-1.5 rounded-lg text-xs font-semibold transition-all">شمسی</button>
+          <button type="button" data-calmodal-type="gregorian" class="calmodal-type-btn py-1.5 rounded-lg text-xs font-semibold transition-all">میلادی</button>
+          <button type="button" data-calmodal-type="islamic" class="calmodal-type-btn py-1.5 rounded-lg text-xs font-semibold transition-all">قمری</button>
+        </div>
+
+        <!-- کارت شبکه تقویم -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <!-- نوار پیمایش ماه و سال -->
+          <div class="flex items-center justify-between gap-1.5 mb-3">
+            <div class="flex items-center gap-1">
+              <button id="btn-cal-prev-year" type="button" title="سال قبل" aria-label="سال قبل" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center text-xs font-bold transition-colors">«</button>
+              <button id="btn-cal-prev-month" type="button" title="ماه قبل" aria-label="ماه قبل" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+              </button>
+            </div>
+            <div id="cal-modal-month-label" class="text-sm font-extrabold text-slate-900 dark:text-white text-center truncate tabular-nums"></div>
+            <div class="flex items-center gap-1">
+              <button id="btn-cal-next-month" type="button" title="ماه بعد" aria-label="ماه بعد" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+              </button>
+              <button id="btn-cal-next-year" type="button" title="سال بعد" aria-label="سال بعد" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center text-xs font-bold transition-colors">»</button>
+            </div>
+          </div>
+
+          <!-- سرستون روزهای هفته -->
+          <div id="cal-modal-weekdays" class="grid grid-cols-7 gap-1 mb-1.5 text-center"></div>
+
+          <!-- خانه روزهای ماه -->
+          <div id="cal-modal-grid" class="grid grid-cols-7 gap-1"></div>
+        </div>
+
+        <!-- کارت جزئیات روز انتخاب‌شده -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <div class="text-[10px] text-slate-400 dark:text-slate-500">روز انتخاب‌شده</div>
+              <div id="cal-detail-weekday" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400"></div>
+            </div>
+            <button id="btn-cal-modal-apply" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-sm active:scale-95 transition-all">انتخاب در مبدل</button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-1.5 text-xs">
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800">
+              <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">شمسی</span>
+              <span id="cal-detail-jalali" class="font-bold text-slate-800 dark:text-slate-100 tabular-nums"></span>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800">
+              <span class="text-[11px] font-semibold text-sky-600 dark:text-sky-400">میلادی</span>
+              <span id="cal-detail-gregorian" class="font-bold text-slate-800 dark:text-slate-100 tabular-nums"></span>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800">
+              <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">قمری</span>
+              <span id="cal-detail-islamic" class="font-bold text-slate-800 dark:text-slate-100 tabular-nums"></span>
+            </div>
+          </div>
+
+          <div id="cal-detail-events" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- پخش‌کننده صوتی مخفی برای روزهای ۱۸ و ۱۹ دی از ۱۴۰۴ به بعد -->
+  <audio id="special-date-audio" preload="none" src="audio/violin_toneloom.mp3"></audio>
+
+  <!-- پیام کوتاه Toast (جایگزین alert) -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none translate-y-2 transition-all duration-200 flex items-center gap-2">
+    <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <span id="toast-text">کپی شد</span>
+  </div>
+
+  <script src="js/flags.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/cities.js"></script>
+  <script src="js/units.js"></script>
+  <div id="alert-overlay" hidden>
+    <div role="dialog" aria-modal="true" aria-labelledby="alert-title" class="home-panel">
+      <div class="home-heading"><h2>تنظیم یادآور</h2><button id="alert-close">بستن</button></div>
+      <strong id="alert-title"></strong>
+      <div class="alert-field">روز اعلان<div><select id="alert-before" hidden><option value="0">روز مناسبت</option><option value="1">یک روز قبل</option><option value="3">سه روز قبل</option><option value="7">یک هفته قبل</option></select></div></div>
+      <div class="alert-field">ساعت محلی
+        <div class="alert-clock" dir="ltr">
+          <div><select id="alert-hour" hidden></select></div>
+          <span>:</span>
+          <div><select id="alert-minute" hidden></select></div>
+        </div>
+      </div>
+      <button id="pin-event" class="tool-chip"></button>
+      <p id="alert-preview"></p>
+      <button class="tool-chip" id="export-alarm">ذخیره و دریافت فایل تقویم آیفون</button>
+      <p class="ios-note">برای هشدار در حالت بسته، فایل ICS را در تقویم وارد کنید. اگر گزینهٔ تقویم را نمی‌بینید، فایل را از Mail باز کنید. تغییر یا حذف در تراز روی نسخهٔ تقویم اثر ندارد.</p>
+      <div class="flex gap-2"><button id="alert-save">ذخیره یادآور</button><button id="alert-remove">حذف یادآور</button></div>
+    </div>
+  </div>
+  <div id="tools-panel" hidden>
+    <div role="dialog" aria-modal="true" aria-labelledby="tools-heading" class="home-panel">
+      <div class="home-heading"><button id="tools-back">بازگشت</button><h2 id="tools-heading"></h2><button id="tools-close">بستن</button></div>
+      <div id="tools-body"></div>
+    </div>
+  </div>
+  <script src="js/calculations.js"></script>
+  <script src="js/holiday-updates.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/toolbox.js"></script>
+  <script src="js/dropdowns.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/ios.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
